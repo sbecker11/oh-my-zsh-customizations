@@ -1,0 +1,4 @@
+example.zsh
+plugins/example
+*.swp
+.env-00-script.zsh
