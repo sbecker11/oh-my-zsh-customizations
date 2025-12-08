@@ -1,5 +1,8 @@
 echo "running ~/.oh-my-zsh/custom/00-script.zsh"
 
+# Load API keys immediately at the top
+source ~/.oh-my-zsh/custom/.env-00-script.zsh 2>/dev/null && echo "✓ API keys loaded" >&2 || echo "✗ Failed to load API keys" >&2
+
 # You can put files here to add functionality separated per file, which
 # will be ignored by git.
 # Files on the custom/ directory will be automatically loaded by the init
@@ -42,22 +45,12 @@ venv-destroy() {
     ~/bin/venv-destroy && deactivate
 }
 
-#---------------------------
-# Load API keys from .env-00-script.zsh (not tracked by git)
-if [ -f ~/.oh-my-zsh/custom/.env-00-script.zsh ]; then
-  source ~/.oh-my-zsh/custom/.env-00-script.zsh
-fi
+# Note: API keys are loaded at the top of this file
 
 #---------------------------
-# HashiCorp Vault
+# HashiCorp Vault (optional, project-specific)
 if [ -f ./.env-vault ]; then
   . ./.env-vault
-fi
-
-#---------------------------
-# OPENAI
-if [ -f ./.env-openai ]; then
-  . ./.env-openai
 fi
 
 #---------------------#
