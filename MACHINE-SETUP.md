@@ -13,6 +13,9 @@ Shawn’s Oh My Zsh **custom** tree and related prompt config live outside upstr
 | `~/.zshenv` | Startup debug helpers (`ZSH_DEBUG_STARTUP=1`) |
 | `~/.oh-my-posh-custom.json` | Two-line oh-my-posh theme (branch on line 2) |
 
+**Live home-file snapshots** (private): [`sbecker11/home-bin`](https://github.com/sbecker11/home-bin) → `~/bin/dotfiles/`  
+(`zshrc`, `zprofile`, `zshenv`, `oh-my-posh-custom.json`, this README).
+
 Startup “running \<file\>” lines are gated by `ZSH_DEBUG_STARTUP=1` (see `~/.zshenv`).
 The `oh-my-zsh.sh` debug line is emitted from `~/.zshrc` **immediately before**
 `source "$ZSH/oh-my-zsh.sh"` so upstream `oh-my-zsh.sh` stays unmodified.
@@ -26,7 +29,7 @@ The `oh-my-zsh.sh` debug line is emitted from `~/.zshrc` **immediately before**
 ```bash
 # Intel Mac
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-# Apple Silicon adds /opt/homebrew — ensure ~/.zprofile runs brew shellenv (see step 5)
+# Apple Silicon adds /opt/homebrew — brew shellenv is in the restored ~/.zprofile
 
 brew install oh-my-posh
 brew install --cask font-meslo-lg-nerd-font
@@ -35,82 +38,55 @@ brew install --cask font-meslo-lg-nerd-font
 ### 2. Oh My Zsh (upstream only)
 
 ```bash
-# Official installer, or:
 git clone https://github.com/ohmyzsh/ohmyzsh.git ~/.oh-my-zsh
 ```
 
 Do **not** put personal scripts under `~/.oh-my-zsh` except via `ZSH_CUSTOM`.
 
-### 3. Clone customizations
+### 3. Clone home-bin and restore live home files
+
+`home-bin` is **private** — authenticate with GitHub SSH/HTTPS first.
 
 ```bash
-mkdir -p ~/zshrc
-git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
+git clone git@github.com:sbecker11/home-bin.git ~/bin
+# or: git -C ~/bin pull
 
-# Optional compat symlink (OMZ default path):
-ln -sfn ~/zshrc/custom ~/.oh-my-zsh/custom
+DOTFILES=~/bin/dotfiles
+cp "$DOTFILES/zshrc" ~/.zshrc
+cp "$DOTFILES/zprofile" ~/.zprofile
+cp "$DOTFILES/zshenv" ~/.zshenv
+cp "$DOTFILES/oh-my-posh-custom.json" ~/.oh-my-posh-custom.json
+mkdir -p ~/zshrc
+cp "$DOTFILES/zshrc-layout-README.md" ~/zshrc/README.md
 ```
 
-### 4. Secrets (gitignored)
+Details: [`~/bin/dotfiles/README.md`](https://github.com/sbecker11/home-bin/blob/main/dotfiles/README.md).
+
+### 4. Clone OMZ customizations
 
 ```bash
-# Create if missing, then edit:
-cp ~/zshrc/custom/.env-00-script.zsh.example ~/zshrc/custom/.env-00-script.zsh 2>/dev/null || true
+git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
+ln -sfn ~/zshrc/custom ~/.oh-my-zsh/custom   # optional compat symlink
+```
+
+Restored `~/.zshrc` already sets `ZSH_CUSTOM="$HOME/zshrc/custom"`.
+
+### 5. Secrets (gitignored — not in home-bin)
+
+```bash
 $EDITOR ~/zshrc/custom/.env-00-script.zsh
 ```
 
-`00-script.zsh` sources `~/zshrc/custom/.env-00-script.zsh` on startup. Never commit that file.
-
-### 5. Wire `~/.zshrc` / `~/.zprofile`
-
-Ensure these exist (merge into an existing `~/.zshrc` if you already have one):
-
-```bash
-# ~/.zshrc (essentials)
-export ZSH="$HOME/.oh-my-zsh"
-export ZSH_CUSTOM="$HOME/zshrc/custom"
-zstyle ':omz:update' mode disabled
-
-# … plugins, fpath, etc. …
-
-_zsh_startup_debug_interactive "running ~/.oh-my-zsh/oh-my-zsh.sh"  # needs ~/.zshenv helpers
-source "$ZSH/oh-my-zsh.sh"
-
-# oh-my-posh 30.x requires --eval so eval "$(…)" receives the init script
-if [ "$TERM_PROGRAM" != "Apple_Terminal" ]; then
-  eval "$(oh-my-posh init zsh --eval --config ~/.oh-my-posh-custom.json)"
-fi
-```
-
-```bash
-# ~/.zprofile — only the brew that exists on this Mac
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [ -x /usr/local/bin/brew ]; then
-  eval "$(/usr/local/bin/brew shellenv)"
-fi
-```
-
-Copy the prompt theme if you don’t have it yet:
-
-```bash
-# From a machine that already works, or restore from backup:
-# scp … ~/.oh-my-posh-custom.json
-#
-# Theme notes:
-# - First block: "newline": false  (avoids a blank/> line above the prompt)
-# - Second block: "newline": true  (branch + $ on line 2)
-# - git branch_icon: "\ue0a0" (needs a Nerd Font)
-```
+`00-script.zsh` sources that file on startup. Never commit it.
 
 ### 6. Terminal font (branch glyph)
 
 iTerm2 → **Settings → Profiles → Text**:
 
-- Font: **MesloLGL Nerd Font** (or PostScript name `MesloLGLNF-Regular`)
+- Font: **MesloLGL Nerd Font** (or `MesloLGLNF-Regular`)
 - Size: 14 (or preference)
 
-Cursor integrated terminal → `settings.json`:
+Cursor → `settings.json`:
 
 ```json
 {
@@ -131,13 +107,12 @@ exec zsh
 ### 8. Verify
 
 ```bash
-# Two-line prompt in a git repo (e.g. ~/bin):
+echo "$ZSH_CUSTOM"          # → …/zshrc/custom
+oh-my-posh version
+# In a git repo (e.g. ~/bin), expect a two-line prompt:
 #   time | user@host: path
 #   (branch) $
-
-echo "$ZSH_CUSTOM"          # → /Users/…/zshrc/custom
-oh-my-posh version
-ZSH_DEBUG_STARTUP=1 exec zsh   # optional: print "running …" startup lines
+ZSH_DEBUG_STARTUP=1 exec zsh   # optional startup "running …" lines
 ```
 
 ---
@@ -154,17 +129,24 @@ ZSH_DEBUG_STARTUP=1 exec zsh   # optional: print "running …" startup lines
 Upstream OMZ patches (auto-update off, diff wrapper) are expressed via `~/.zshrc` /
 `01-omz-overrides.zsh`, not by editing `~/.oh-my-zsh/oh-my-zsh.sh`.
 
+Prompt theme notes (in `~/.oh-my-posh-custom.json` / home-bin snapshot):
+
+- First block: `"newline": false` (avoids a blank/`>` line above the prompt)
+- Second block: `"newline": true` (branch + `$` on line 2)
+- git `branch_icon`: `"\ue0a0"` (needs a Nerd Font)
+
 ---
 
 ## Updating
 
 ```bash
-# Upstream OMZ
-omz update   # or: git -C ~/.oh-my-zsh pull
-
-# Personal customizations
+omz update                                    # or: git -C ~/.oh-my-zsh pull
 git -C ~/zshrc/custom pull
-
-# oh-my-posh
 brew upgrade oh-my-posh
+
+# After editing live home files on a working machine, refresh snapshots:
+cp ~/.zshrc ~/.zprofile ~/.zshenv ~/.oh-my-posh-custom.json ~/bin/dotfiles/
+cp ~/zshrc/README.md ~/bin/dotfiles/zshrc-layout-README.md
+# rename copies to snapshot names if needed — see ~/bin/dotfiles/README.md
+git -C ~/bin add dotfiles && git -C ~/bin commit -m "Refresh shell dotfile snapshots" && git -C ~/bin push
 ```
