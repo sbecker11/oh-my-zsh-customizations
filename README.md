@@ -1,39 +1,62 @@
-# Oh My Zsh Custom Configuration
+# Oh My Zsh customizations
 
-Custom zsh scripts, themes, and plugins for Oh My Zsh.
+Personal Oh My Zsh scripts, themes, and plugins for Shawn Becker.
 
-## Setup
+**Full machine install** (Oh My Zsh + `ZSH_CUSTOM` path + oh-my-posh + Nerd Font):
+see **[MACHINE-SETUP.md](./MACHINE-SETUP.md)** (also kept as `~/zshrc/README.md` on a configured machine).
 
-### API Keys and Secrets
+This repo is meant to be cloned to **`~/zshrc/custom`** and selected with:
 
-API keys and secrets are stored in `.env-00-script.zsh`, which is **not tracked by git** (listed in `.gitignore`).
+```bash
+export ZSH_CUSTOM="$HOME/zshrc/custom"
+```
 
-1. Copy the template and add your actual API keys:
+Do not keep a second copy under `~/.oh-my-zsh/custom` unless it is a symlink to
+`~/zshrc/custom`.
+
+## Quick clone
+
+```bash
+mkdir -p ~/zshrc
+git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
+ln -sfn ~/zshrc/custom ~/.oh-my-zsh/custom   # optional compat symlink
+```
+
+Then point `ZSH_CUSTOM` at `~/zshrc/custom` in `~/.zshrc` (before
+`source "$ZSH/oh-my-zsh.sh"`).
+
+## API keys and secrets
+
+Secrets live in `.env-00-script.zsh`, which is **not** tracked (see `.gitignore`).
+
+1. Create/edit the env file:
+
    ```bash
-   # The .env-00-script.zsh file should already exist with placeholders
-   # Edit it and replace the placeholders with your actual keys
-   vim ~/.oh-my-zsh/custom/.env-00-script.zsh
+   $EDITOR ~/zshrc/custom/.env-00-script.zsh
    ```
 
-2. Add your API keys:
+2. Example contents:
+
    ```bash
-   # Example:
-   export OPENAI_API_KEY="sk-your-actual-key-here"
-   export ANTHROPIC_API_KEY="sk-ant-your-actual-key-here"
+   export OPENAI_API_KEY="…"
+   export ANTHROPIC_API_KEY="…"
    ```
 
-3. The `00-script.zsh` will automatically source this file on shell startup.
+3. `00-script.zsh` sources that file on startup (`source ~/zshrc/custom/.env-00-script.zsh`).
+
+⚠️ **Never commit API keys or secrets.**
 
 ## Files
 
-- **00-script.zsh** - Main custom script with aliases and path configuration
-- **.env-00-script.zsh** - API keys and secrets (gitignored, not committed)
-- **.gitignore** - Excludes sensitive files from version control
-- **themes/** - Custom zsh themes
-- **plugins/** - Custom zsh plugins
+| Path | Role |
+|---|---|
+| `00-script.zsh` | Aliases, PATH, loads `.env-00-script.zsh` |
+| `01-omz-overrides.zsh` | Removes OMZ’s colored `diff` wrapper (fixes autocomplete) |
+| `.env-00-script.zsh` | Secrets (gitignored) |
+| `themes/` | Custom themes |
+| `plugins/` | Custom plugins |
 
-## Important
+## Startup debug
 
-⚠️ **Never commit API keys or secrets to git!**
-
-The `.env-00-script.zsh` file is in `.gitignore` to prevent accidental commits.
+With `ZSH_DEBUG_STARTUP=1` in the environment (helpers in `~/.zshenv`), scripts
+print `running <path>` lines. Default is quiet.
