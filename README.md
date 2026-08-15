@@ -11,19 +11,20 @@ This repo is meant to be cloned to **`~/zshrc/custom`** and selected with:
 export ZSH_CUSTOM="$HOME/zshrc/custom"
 ```
 
-Do not keep a second copy under `~/.oh-my-zsh/custom` unless it is a symlink to
-`~/zshrc/custom`.
+Leave `~/.oh-my-zsh/custom` as **stock Oh My Zsh** (examples only). A
+`WHERE-ARE-CUSTOMIZATIONS.md` pointer in that folder documents the real path.
+Do not put personal scripts there.
 
 ## Quick clone
 
 ```bash
 mkdir -p ~/zshrc
 git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
-ln -sfn ~/zshrc/custom ~/.oh-my-zsh/custom   # optional compat symlink
 ```
 
 Then point `ZSH_CUSTOM` at `~/zshrc/custom` in `~/.zshrc` (before
-`source "$ZSH/oh-my-zsh.sh"`).
+`source "$ZSH/oh-my-zsh.sh"`), or restore `~/.zshrc` from private
+[`home-bin` `dotfiles/`](https://github.com/sbecker11/home-bin/tree/main/dotfiles).
 
 ## API keys and secrets
 

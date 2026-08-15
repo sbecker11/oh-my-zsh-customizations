@@ -1,5 +1,6 @@
 example.zsh
-plugins/example
+plugins/example/
+themes/example.zsh-theme
 *.swp
 .env-00-script.zsh
 .git.backup

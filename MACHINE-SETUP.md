@@ -7,7 +7,8 @@ Shawn’s Oh My Zsh **custom** tree and related prompt config live outside upstr
 |---|---|
 | `~/zshrc/custom/` | `ZSH_CUSTOM` — git repo [oh-my-zsh-customizations](https://github.com/sbecker11/oh-my-zsh-customizations) |
 | `~/.oh-my-zsh` | Upstream only ([ohmyzsh/ohmyzsh](https://github.com/ohmyzsh/ohmyzsh)) — keep stock |
-| `~/.oh-my-zsh/custom` | Optional symlink → `~/zshrc/custom` (compat) |
+| `~/.oh-my-zsh/custom` | **Stock OMZ examples only** — see `WHERE-ARE-CUSTOMIZATIONS.md` there; do not put personal scripts here |
+| `~/bin/dotfiles/` | Private snapshots of live home files ([home-bin](https://github.com/sbecker11/home-bin)) |
 | `~/.zshrc` | OMZ + oh-my-posh init (`ZSH`, `ZSH_CUSTOM`, `--eval`) |
 | `~/.zprofile` | Homebrew `shellenv` (Intel `/usr/local` or Apple Silicon `/opt/homebrew`) |
 | `~/.zshenv` | Startup debug helpers (`ZSH_DEBUG_STARTUP=1`) |
@@ -58,15 +59,20 @@ cp "$DOTFILES/zshenv" ~/.zshenv
 cp "$DOTFILES/oh-my-posh-custom.json" ~/.oh-my-posh-custom.json
 mkdir -p ~/zshrc
 cp "$DOTFILES/zshrc-layout-README.md" ~/zshrc/README.md
+mkdir -p "$HOME/Library/Application Support/Cursor/User"
+cp "$DOTFILES/cursor-settings.json" \
+  "$HOME/Library/Application Support/Cursor/User/settings.json"
 ```
 
-Details: [`~/bin/dotfiles/README.md`](https://github.com/sbecker11/home-bin/blob/main/dotfiles/README.md).
+Details: [`~/bin/dotfiles/README.md`](https://github.com/sbecker11/home-bin/blob/main/dotfiles/README.md).  
+Former `macos-bash-scripts` VPC helpers now live in `~/bin/aws/` (that GitHub repo is archived).
 
 ### 4. Clone OMZ customizations
 
 ```bash
 git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
-ln -sfn ~/zshrc/custom ~/.oh-my-zsh/custom   # optional compat symlink
+# Leave ~/.oh-my-zsh/custom as stock OMZ. Personal scripts use ZSH_CUSTOM only.
+# Optional: add a pointer file like WHERE-ARE-CUSTOMIZATIONS.md under stock custom/.
 ```
 
 Restored `~/.zshrc` already sets `ZSH_CUSTOM="$HOME/zshrc/custom"`.
