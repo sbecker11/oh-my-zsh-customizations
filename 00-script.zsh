@@ -3,10 +3,8 @@ _zsh_startup_debug_interactive "running ~/zshrc/custom/00-script.zsh"
 # Load API keys (gitignored). Path follows ZSH_CUSTOM → ~/zshrc/custom.
 source ~/zshrc/custom/.env-00-script.zsh 2>/dev/null || true
 
-# You can put files here to add functionality separated per file, which
-# will be ignored by git.
-# Files on the custom/ directory will be automatically loaded by the init
-# script, in alphabetical order.
+# Every *.zsh file in $ZSH_CUSTOM (~/zshrc/custom) is tracked in the
+# oh-my-zsh-customizations repo and loaded by oh-my-zsh in alphabetical order.
 
 # For example: add yourself some shortcuts to projects you often work on.
 #

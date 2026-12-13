@@ -5,3 +5,4 @@ themes/example.zsh-theme
 .env-00-script.zsh
 .git.backup
 backups/
+.DS_Store
