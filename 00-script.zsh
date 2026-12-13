@@ -56,26 +56,8 @@ export VSCODE_SETTINGS="$HOME/Library/Application Support/Code/User"
 #---------------------#
 # my standard path
 #---------------------#
-path=(~/bin . $path)
+path=(~/bin $path)
 _zsh_startup_debug_interactive "PATH+=~/bin"
-
-#----------#
-# python 3.8 (Intel Homebrew only — skip if not installed)
-#-----------#
-if [[ -d /usr/local/opt/python@3.8/bin ]]; then
-  path=(/usr/local/opt/python@3.8/bin $path)
-  _zsh_startup_debug_interactive "PATH+=python3.8"
-fi
-
-#----------#
-# helm
-#----------#
-
-if [[ -d /usr/local/opt/helm ]]; then
-  export HELM_HOME=/usr/local/opt/helm
-  path=($HELM_HOME $path)
-  _zsh_startup_debug_interactive "PATH+=helm"
-fi
 
 #----------#
 # google-cloud-sdk (disabled)
@@ -96,8 +78,9 @@ fi
 # awscli and command line completion
 #-----------------------------------#
 _zsh_startup_debug_interactive "adding AWS CLI command line completion"
-if [ -f /usr/local/bin/aws_completer ]; then
-  complete -C /usr/local/bin/aws_completer
+if (( $+commands[aws_completer] )); then
+  autoload -U +X bashcompinit && bashcompinit
+  complete -C "$commands[aws_completer]" aws
 fi
 
 #----------#
@@ -111,13 +94,6 @@ fi
 # alias open-pg-docs='open https://www.postgresql.org/docs/13/app-initdb.html'
 # alias list-services="brew services list"
 # alias restart-postgresql="brew services restart postgresql"
-
-#-----#
-# X11 #
-#-----#
-export DISPLAY=:0.0
-path=($path /usr/X11R6/bin)
-
 
 #-----#
 # AWS
@@ -179,6 +155,3 @@ alias docker-ls-openwebui='docker containers ls'
 
 # _zsh_startup_debug_interactive "adding Google Cloud command line completion"
 # if [ -f '/Users/sbecker11/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sbecker11/google-cloud-sdk/completion.zsh.inc'; fi
-
-# add sbin to PATH
-path=($path /usr/local/sbin)
