@@ -2,18 +2,22 @@
 
 Personal Oh My Zsh scripts, themes, and plugins for Shawn Becker.
 
-**Full machine install** (Oh My Zsh + `ZSH_CUSTOM` path + oh-my-posh + Nerd Font):
-see **[MACHINE-SETUP.md](./MACHINE-SETUP.md)** (also kept as `~/zshrc/README.md` on a configured machine).
+**Clone this repo to exactly:**
 
-This repo is meant to be cloned to **`~/zshrc/custom`** and selected with:
-
-```bash
-export ZSH_CUSTOM="$HOME/zshrc/custom"
+```text
+~/zshrc/custom
 ```
 
-Leave `~/.oh-my-zsh/custom` as **stock Oh My Zsh** (examples only). A
-`WHERE-ARE-CUSTOMIZATIONS.md` pointer in that folder documents the real path.
-Do not put personal scripts there.
+That path is `$ZSH_CUSTOM` in Shawn’s `~/.zshrc`.  
+Do **not** clone to `~/zshrc/oh-my-zsh-customizations` (common mistake).
+
+## Install a whole machine
+
+```bash
+glow MACHINE-SETUP.md
+# or after clone:
+glow ~/zshrc/custom/MACHINE-SETUP.md
+```
 
 ## Quick clone
 
@@ -22,35 +26,39 @@ mkdir -p ~/zshrc
 git clone git@github.com:sbecker11/oh-my-zsh-customizations.git ~/zshrc/custom
 ```
 
-Then point `ZSH_CUSTOM` at `~/zshrc/custom` in `~/.zshrc` (before
-`source "$ZSH/oh-my-zsh.sh"`), or restore `~/.zshrc` from private
-[`home-bin` `dotfiles/`](https://github.com/sbecker11/home-bin/tree/main/dotfiles).
+Then either restore `~/.zshrc` from private
+[`home-bin` `dotfiles/`](https://github.com/sbecker11/home-bin/tree/main/dotfiles)
+(recommended), or set before OMZ loads:
+
+```bash
+export ZSH_CUSTOM="$HOME/zshrc/custom"
+```
+
+Leave `~/.oh-my-zsh/custom` as **stock Oh My Zsh**. A
+`WHERE-ARE-CUSTOMIZATIONS.md` pointer there documents the real path.
 
 ## API keys and secrets
 
-Secrets live in `.env-00-script.zsh`, which is **not** tracked (see `.gitignore`).
+Secrets live in `.env-00-script.zsh` (**gitignored**).
 
-1. Create/edit the env file:
+```bash
+$EDITOR ~/zshrc/custom/.env-00-script.zsh
+```
 
-   ```bash
-   $EDITOR ~/zshrc/custom/.env-00-script.zsh
-   ```
+Example:
 
-2. Example contents:
+```bash
+export OPENAI_API_KEY="…"
+export ANTHROPIC_API_KEY="…"
+```
 
-   ```bash
-   export OPENAI_API_KEY="…"
-   export ANTHROPIC_API_KEY="…"
-   ```
-
-3. `00-script.zsh` sources that file on startup (`source ~/zshrc/custom/.env-00-script.zsh`).
-
-⚠️ **Never commit API keys or secrets.**
+`00-script.zsh` sources that file on startup. **Never commit secrets.**
 
 ## Files
 
 | Path | Role |
-|---|---|
+|------|------|
+| `MACHINE-SETUP.md` | Full Mac install checklist |
 | `00-script.zsh` | Aliases, PATH, loads `.env-00-script.zsh` |
 | `01-omz-overrides.zsh` | Removes OMZ’s colored `diff` wrapper (fixes autocomplete) |
 | `.env-00-script.zsh` | Secrets (gitignored) |
@@ -59,5 +67,8 @@ Secrets live in `.env-00-script.zsh`, which is **not** tracked (see `.gitignore`
 
 ## Startup debug
 
-With `ZSH_DEBUG_STARTUP=1` in the environment (helpers in `~/.zshenv`), scripts
-print `running <path>` lines. Default is quiet.
+```bash
+ZSH_DEBUG_STARTUP=1 exec zsh
+```
+
+Helpers live in `~/.zshenv`. Default is quiet.

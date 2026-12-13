@@ -24,9 +24,11 @@ alias cd.....="cd ../../../.."
 alias ll="ls -alhFp"
 alias iso8601='date -u "+%FT%T UTC"'
 alias micros='date -j -f "%a %b %d %T %Z %Y" "`date`" "+%s000000"'
-alias path='tr ":" "\n" <<< "$PATH"' 
-alias paths='echo $PATH | tr ":" "\n"'
-alias pythonpaths='echo $PYTHONPATH | tr ":" "\n"'
+# Print PATH one dir per line. Uniqueness is enforced at startup in ~/.zshrc
+# (`typeset -gU path PATH`); this only displays.
+paths() { print -r -- "$PATH" | tr ':' '\n' }
+alias path=paths
+pythonpaths() { [[ -n $PYTHONPATH ]] && print -l -- ${(s.:.)PYTHONPATH} }
 alias iterm2-kafka='echo -e "\033]50;SetProfile=kafka-streaming-pipeline\a"'
 alias iterm2-default='echo -e "\033]50;SetProfile=Default\a"'
 alias vault-serve='vault server -dev'
@@ -56,36 +58,24 @@ export VSCODE_SETTINGS="$HOME/Library/Application Support/Code/User"
 #---------------------#
 # my standard path
 #---------------------#
-export PATH=${PATH}:~/bin:./
+path=(~/bin . $path)
 _zsh_startup_debug_interactive "PATH+=~/bin"
 
-#---------------------#
-# multi-line prompt
-# with iterm2 squelch mark inseted for Cmd-Shift-Up and Down arrow keys
-#---------------------#
-# PS1='
-# \[$(iterm2_prompt_mark)\]$PWD
-# >'
-
-#-------------------------#
-# iterm2 shell integration
-#-------------------------#
-# source ~/.iterm2_shell_integration.bash
-
 #----------#
-# python 3.8	
+# python 3.8 (Intel Homebrew only — skip if not installed)
 #-----------#
-PYTHON3_HOME=/usr/local/opt/python@3.8
-PATH=$PYTHON3_HOME/bin:$PATH
-_zsh_startup_debug_interactive "PATH+=python3.8"
+if [[ -d /usr/local/opt/python@3.8/bin ]]; then
+  path=(/usr/local/opt/python@3.8/bin $path)
+  _zsh_startup_debug_interactive "PATH+=python3.8"
+fi
 
 #----------#
 # helm
 #----------#
 
-if [ -d /usr/local/opt/helm ]; then
+if [[ -d /usr/local/opt/helm ]]; then
   export HELM_HOME=/usr/local/opt/helm
-  export PATH=$HELM_HOME:$PATH
+  path=($HELM_HOME $path)
   _zsh_startup_debug_interactive "PATH+=helm"
 fi
 
@@ -128,7 +118,7 @@ fi
 # X11 #
 #-----#
 export DISPLAY=:0.0
-export PATH=${PATH}:/usr/X11R6/bin
+path=($path /usr/X11R6/bin)
 
 
 #-----#
@@ -155,16 +145,29 @@ alias code="/Applications/Visual\ Studio\ Code.app/Contents/MacOS/Electron"
 alias aws-sso-login='aws sso login'
 
 if [[ -n "$ZSH_DEBUG_STARTUP" && -o interactive ]]; then
-  python --version >&2
-  print -u2 "pip $(pip --version 2>/dev/null | awk '{print $2}')"
+  if command -v python3 >/dev/null 2>&1; then
+    python3 --version >&2
+  elif command -v python >/dev/null 2>&1; then
+    python --version >&2
+  else
+    print -u2 "python: not found"
+  fi
+  if command -v pip3 >/dev/null 2>&1; then
+    print -u2 "pip $(pip3 --version 2>/dev/null | awk '{print $2}')"
+  elif command -v pip >/dev/null 2>&1; then
+    print -u2 "pip $(pip --version 2>/dev/null | awk '{print $2}')"
+  fi
 fi
 alias pip-upgrade='python3 -m pip install --upgrade pip'
 alias ubuntu-bash="docker run -it ubuntu:16.04 /bin/bash"
 
 alias git-log="git log --graph --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%an%C(reset)%C(bold yellow)%d%C(reset) %C(dim white)- %s%C(reset)' --all"
 
-. ~/.iterm2_shell_integration.zsh
-_zsh_startup_debug_interactive "iterm2 running on $(uname -m)"
+# Optional: iTerm2 shell integration (install from iTerm2 → Install Shell Integration)
+if [[ -f ~/.iterm2_shell_integration.zsh ]]; then
+  . ~/.iterm2_shell_integration.zsh
+  _zsh_startup_debug_interactive "iterm2 running on $(uname -m)"
+fi
 
 #----------------------------------------
 alias pgrep-olama='pgrep -f ollama | xargs ps -f -p'
@@ -180,4 +183,4 @@ alias docker-ls-openwebui='docker containers ls'
 # if [ -f '/Users/sbecker11/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sbecker11/google-cloud-sdk/completion.zsh.inc'; fi
 
 # add sbin to PATH
-export PATH=${PATH}:/usr/local/sbin
+path=($path /usr/local/sbin)
